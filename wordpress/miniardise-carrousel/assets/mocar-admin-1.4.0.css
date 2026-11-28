@@ -1,0 +1,80 @@
+/* MiniarDise Carrousel — console de gestion (téléphone + administration) */
+.mocar-console { --c-ink: #1e1a12; --c-muted: #6b604c; --c-line: #e8dcbf; --c-gold: #a67c27; --c-gold-bg: #f6edd7; --c-red: #a8261d; max-width: 760px; color: var(--c-ink); }
+.mocar-console *, .mocar-console *::before, .mocar-console *::after { box-sizing: border-box; }
+.mocar-card { margin: 0 0 16px; padding: 16px; background: #fff; border: 1px solid var(--c-line); border-radius: 14px; }
+.mocar-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.1rem; }
+.mocar-count { display: inline-flex; min-width: 26px; height: 26px; padding: 0 8px; align-items: center; justify-content: center; border-radius: 999px; background: var(--c-gold-bg); color: #6a4b12; font-size: .85rem; }
+.mocar-empty { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--c-gold-bg); }
+.mocar-list { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 12px; }
+.mocar-item { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 10px; border: 1px solid var(--c-line); border-radius: 12px; background: #fffdf8; }
+.mocar-item__thumb img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: 8px; }
+.mocar-item__fields { display: grid; gap: 4px; min-width: 0; }
+.mocar-item__fields small { color: var(--c-muted); margin-bottom: 4px; }
+.mocar-item__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mocar-pos { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 999px; background: var(--c-gold-bg); font-weight: 700; }
+.mocar-console label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; margin-bottom: 10px; }
+.mocar-console input[type="url"], .mocar-console input[type="text"], .mocar-console select {
+	width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-weight: 400; font-size: 16px; /* 16px : pas de zoom auto sur iPhone */
+	color: var(--c-ink); background: #fff; border: 1px solid #cdbf9c; border-radius: 10px;
+}
+.mocar-console input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--c-gold); }
+.mocar-console fieldset { margin: 0 0 10px; padding: 0; border: 0; }
+.mocar-console legend { font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+.mocar-radio, .mocar-check { display: flex !important; grid-template-columns: none; align-items: center; gap: 10px !important; min-height: 40px; margin: 0 !important; font-weight: 400 !important; }
+.mocar-radio input, .mocar-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--c-gold); }
+.mocar-btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px;
+	font: inherit; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer;
+	color: var(--c-ink); background: #fff; border: 1px solid #cdbf9c; border-radius: 999px;
+}
+.mocar-btn:hover { border-color: var(--c-gold); }
+.mocar-btn:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; }
+.mocar-btn[disabled] { opacity: .35; cursor: default; }
+.mocar-btn--icon { width: 44px; padding: 0; font-size: 1.2rem; }
+.mocar-btn--danger { color: var(--c-red); border-color: #e2b6b1; margin-left: auto; }
+.mocar-btn--gold, .mocar-btn--primary { color: #1e1a12; background: linear-gradient(135deg, #f3dc9b, #d9b45a); border-color: #c9a347; }
+.mocar-btn--primary { min-width: 160px; }
+.mocar-add { display: grid; gap: 8px; justify-items: start; padding-top: 4px; }
+.mocar-add small { color: var(--c-muted); }
+.mocar-file { position: relative; display: inline-block !important; margin: 0 !important; }
+.mocar-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.mocar-file:focus-within .mocar-btn { outline: 3px solid var(--c-gold); outline-offset: 2px; }
+.mocar-save { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #fbf6ea 70%, rgba(251, 246, 234, 0)); }
+.mocar-notice { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; font-weight: 600; }
+.mocar-notice--success { background: #e3f1e0; color: #22501d; border: 1px solid #b9dcb2; }
+.mocar-notice--error { background: #fbe6e3; color: #7d1f17; border: 1px solid #efbdb6; }
+.mocar-default-submit { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+.mocar-mobile-link { padding: 10px 12px; background: #fff; border: 1px solid var(--c-line, #e8dcbf); border-radius: 10px; max-width: 760px; }
+.mocar-mobile-link span { color: #6b604c; }
+
+/* Page mobile autonome */
+.mocar-mobile { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #fbf6ea; color: #1e1a12; }
+.mocar-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: #f1e2bd; border-bottom: 1px solid #e3cf9f; }
+.mocar-top div { display: grid; }
+.mocar-top span { font-size: .8rem; color: #6b604c; }
+.mocar-top nav { display: flex; gap: 12px; font-size: .9rem; }
+.mocar-top a { color: #6a4b12; font-weight: 600; }
+.mocar-console-wrap { padding: 16px; max-width: 760px; margin: 0 auto; }
+
+@media (max-width: 420px) {
+	.mocar-item { grid-template-columns: 88px 1fr; }
+	.mocar-item__thumb img { width: 88px; height: 66px; }
+	.mocar-btn--danger { margin-left: 0; }
+}
+
+/* 1.3.0 — dimensions et avertissements par photo */
+.mocar-item__thumb { display: grid; gap: 4px; justify-items: center; align-content: start; }
+.mocar-dim { font-size: .75rem; color: #6b604c; }
+.mocar-warn, .mocar-info { margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; font-size: .86rem; line-height: 1.35; }
+.mocar-warn { background: #fdf0d8; color: #6a4508; border: 1px solid #efd29a; }
+.mocar-info { background: #eef3f8; color: #23415e; border: 1px solid #c9d8e6; }
+
+/* 1.4.0 : produits (promotions, arrivages) */
+.mocar-add h3 { margin: 0 0 8px; font-size: 1rem; }
+.mocar-add--produit { display: grid; gap: 8px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--c-line); }
+.mocar-add--produit select { width: 100%; max-width: 100%; }
+.mocar-add__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.mocar-item--produit .mocar-item__thumb img { object-fit: contain; background: #fff; }
+.mocar-item__nom { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 4px; }
+.mocar-item__nom span { color: var(--c-muted); }
+.mocar-item.is-hidden { opacity: .72; border-style: dashed; }

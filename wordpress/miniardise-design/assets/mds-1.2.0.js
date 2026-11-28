@@ -1,4 +1,4 @@
-/* MiniarDise — Design animé 1.1.0 (sans dépendance, chargé en différé) */
+/* MiniarDise — Design animé 1.2.0 (sans dépendance, chargé en différé) */
 (function () {
 	'use strict';
 	var cfg = window.MDS || { loader: 1, reveal: 1 };
