@@ -1,4 +1,4 @@
-/* MiniarDise Carrousel 1.4.0 — défilement, flèches, points, pause, balayage tactile, agrandissement,
+/* MiniarDise Carrousel 1.4.1 — défilement, flèches, points, pause, balayage tactile, agrandissement,
  * et fenêtre d'entrée du site (une fois par visite). Sans dépendance. */
 (function () {
 	'use strict';

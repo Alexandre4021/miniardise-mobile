@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MiniarDise Carrousel
  * Description:       Carrousel « promotions et derniers arrivages » : fenêtre à l'entrée du site (une fois par visite, toutes pages sauf panier, commande et compte) ou bandeau de l'accueil. Produits choisis dans la boutique avec badges automatiques (Promo −X %, Nouvel arrivage), photos libres, ordre, vitesse et transition. Gestion dans l'administration et depuis un lien mobile réservé aux administrateurs.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Epicerie Fine MiniarDise
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOCAR_VERSION', '1.4.0' );
+define( 'MOCAR_VERSION', '1.4.1' );
 define( 'MOCAR_FILE', __FILE__ );
 define( 'MOCAR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOCAR_URL', plugin_dir_url( __FILE__ ) );

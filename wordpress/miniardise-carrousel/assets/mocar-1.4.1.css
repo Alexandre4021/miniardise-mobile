@@ -1,4 +1,4 @@
-/* MiniarDise Carrousel 1.4.0 — affichage public (fenêtre d’entrée du site, ou bandeau de l’accueil)
+/* MiniarDise Carrousel 1.4.1 — affichage public (fenêtre d’entrée du site, ou bandeau de l’accueil)
  * Principes : photo toujours entière (aucune coupe), servie en haute résolution, cadre borné en hauteur,
  * et rien posé sur l'image en dehors des deux flèches latérales. */
 .mocar {
@@ -240,4 +240,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.mocar-pop[open], .mocar-pop[open]::backdrop, .mocar-pop.is-closing { animation: none; }
+}
+
+/* 1.4.1 : barre de la fenêtre sur petit écran (points + bouton tiennent sur une ligne) */
+.mocar--popup .mocar__bar { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.mocar--popup .mocar__dots { flex-wrap: nowrap; }
+.mocar--popup .mocar__dot { width: 16px; flex: 0 0 16px; }
+.mocar--popup .mocar__dot.is-active::before { width: 14px; }
+@media (max-width: 480px) {
+	.mocar--popup .mocar__cta { padding-inline: 12px; font-size: .86rem; }
+	.mocar-pop__bas { flex-wrap: nowrap; }
+	.mocar-pop__plus-tard { padding-inline: 14px; white-space: nowrap; }
 }
