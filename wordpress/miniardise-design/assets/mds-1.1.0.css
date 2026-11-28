@@ -1,0 +1,197 @@
+/* MiniarDise — Design animé 1.1.0
+ * Uniquement des transformations et de l'opacité (calculées par la carte graphique) : pas de recalcul de mise en page.
+ * Tout est neutralisé si le visiteur a demandé « réduire les animations ».
+ */
+
+/* ---------- Transition douce entre deux pages (navigateurs récents ; ignoré ailleurs) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+
+/* ---------- Écran de chargement entre deux pages ---------- */
+.mds-loader {
+	position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center;
+	background: radial-gradient(90% 70% at 50% 40%, rgba(255, 250, 238, .97) 0%, rgba(246, 236, 210, .97) 100%);
+	opacity: 0; transition: opacity .25s ease;
+}
+.mds-loader[hidden] { display: none; }
+.mds-loader.is-on { opacity: 1; }
+.mds-loader__box { display: grid; justify-items: center; gap: 14px; transform: translateY(6px); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.mds-loader.is-on .mds-loader__box { transform: none; }
+.mds-loader__logo { width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 10px 30px rgba(132, 96, 26, .22); animation: mds-pulse 1.6s ease-in-out infinite; }
+.mds-loader__brand { font-family: var(--mo-serif); font-size: 1.15rem; letter-spacing: .04em; color: var(--mo-ink-2); }
+.mds-loader__brand strong { color: var(--mo-gold-text); font-weight: 700; }
+.mds-loader__track { position: relative; width: 200px; height: 4px; border-radius: 4px; background: var(--mo-line); overflow: hidden; }
+.mds-loader__bar {
+	position: absolute; inset: 0; border-radius: inherit; transform-origin: left center; transform: scaleX(0);
+	background: linear-gradient(90deg, #e6cd8a, #c49a3c 40%, #f6e3a6 55%, #a67c27);
+	background-size: 200% 100%;
+}
+.mds-loader.is-on .mds-loader__bar { animation: mds-progress 3.2s cubic-bezier(.1, .7, .2, 1) forwards, mds-shine 1.2s linear infinite; }
+@keyframes mds-progress { 0% { transform: scaleX(.04); } 35% { transform: scaleX(.55); } 70% { transform: scaleX(.8); } 100% { transform: scaleX(.94); } }
+@keyframes mds-shine { to { background-position: -200% 0; } }
+@keyframes mds-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* Barre fine en haut pendant les chargements de données (panier, filtres…) */
+.mds-topbar {
+	position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100001; pointer-events: none;
+	background: linear-gradient(90deg, #e6cd8a, #c49a3c, #a67c27); transform-origin: left; transform: scaleX(0); opacity: 0;
+	transition: transform .4s ease, opacity .3s ease .1s; box-shadow: 0 0 8px rgba(196, 154, 60, .6);
+}
+.mds-topbar.is-on { opacity: 1; transform: scaleX(.75); transition: transform 2.5s cubic-bezier(.1, .7, .2, 1), opacity .2s; }
+.mds-topbar.is-done { opacity: 0; transform: scaleX(1); }
+body.admin-bar .mds-topbar { top: 32px; }
+@media (max-width: 782px) { body.admin-bar .mds-topbar { top: 46px; } }
+
+/* ---------- Bandeau « thé aux pignons » ---------- */
+.mds-hero { position: relative; z-index: 1; padding: 28px var(--mo-gutter, 16px) 8px; }
+.mds-hero__wrap {
+	max-width: var(--mo-wrap, 1240px); margin: 0 auto; display: grid; gap: 8px 40px; align-items: center;
+	grid-template-columns: 1fr; grid-template-areas: "scene" "texte";
+}
+.mds-hero__texte { grid-area: texte; }
+.mds-hero__scene { grid-area: scene; display: flex; flex-direction: column-reverse; perspective: 900px; justify-self: center; width: min(72vw, 270px); margin: 0 0 4px; }
+.mds-hero__legende { display: grid; gap: 2px; margin-top: -4px; text-align: center; }
+.mds-hero__legende-titre { font-family: var(--mo-serif); font-style: italic; font-weight: 600; font-size: 1.12rem; color: var(--mo-gold-text); }
+.mds-hero__legende-texte { font-size: .84rem; line-height: 1.45; color: var(--mo-muted); }
+.mds-hero__legende a { color: var(--mo-gold-text); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.mds-hero__legende a::after { content: " →"; }
+.mds-hero__legende a:hover, .mds-hero__legende a:focus-visible { text-decoration: underline; }
+.mds-hero__surtitre {
+	display: inline-flex; align-items: center; gap: 10px; margin: 0 0 10px;
+	font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mo-gold-text);
+}
+.mds-hero__surtitre::before { content: ""; width: 28px; height: 1px; background: var(--mo-grad); }
+.mds-hero__titre {
+	margin: 0 0 12px; font-family: var(--mo-serif); font-weight: 700; line-height: 1.05;
+	font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.7rem); color: var(--mo-ink);
+}
+.mds-hero__titre em {
+	display: block; font-style: italic; font-weight: 600;
+	background: linear-gradient(100deg, #9a7024 0%, #c99a3a 35%, #f0d48a 50%, #b88a32 65%, #7a5615 100%);
+	background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--mo-gold-text);
+	background-position: 35% 0;
+}
+.mds-hero__intro { max-width: 34em; margin: 0 0 20px; font-size: 1.06rem; line-height: 1.6; color: var(--mo-ink-2); }
+.mds-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-bottom: 18px; }
+.mds-hero__cta { position: relative; overflow: hidden; min-height: 52px; padding-inline: 1.8em; }
+.mds-hero__cta::after {
+	content: ""; position: absolute; inset: 0; pointer-events: none;
+	background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+	transform: translateX(-120%); animation: mds-reflet-btn 4.5s ease-in-out 1.5s infinite;
+}
+@keyframes mds-reflet-btn { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.mds-hero__lien { color: var(--mo-gold-text); font-weight: 700; text-decoration: none; }
+.mds-hero__lien span { display: inline-block; transition: transform .25s ease; }
+.mds-hero__lien:hover span, .mds-hero__lien:focus-visible span { transform: translateX(4px); }
+.mds-hero__atouts { display: flex; gap: 8px; margin: 0 calc(-1 * var(--mo-gutter, 16px)); padding: 0 var(--mo-gutter, 16px) 4px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.mds-hero__atouts::-webkit-scrollbar { display: none; }
+.mds-hero__atouts li { flex: none; }
+.mds-hero__atouts li {
+	display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: .86rem; color: var(--mo-ink-2);
+	background: rgba(255, 255, 255, .6); border: 1px solid var(--mo-line);
+}
+.mds-hero__atouts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mo-grad); box-shadow: 0 0 0 3px rgba(196, 154, 60, .18); }
+
+@media (max-width: 599px) {
+	.mds-hero { padding-top: 14px; }
+	.mds-hero__titre { font-size: clamp(1.9rem, 1.2rem + 3.6vw, 2.4rem); }
+	.mds-hero__intro { font-size: 1rem; margin-bottom: 16px; }
+	.mds-hero__surtitre { font-size: .7rem; letter-spacing: .12em; }
+}
+@media (min-width: 900px) {
+	.mds-hero { padding-top: 56px; padding-bottom: 12px; }
+	.mds-hero__atouts { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+	.mds-hero__wrap { grid-template-columns: 1.05fr .95fr; grid-template-areas: "texte scene"; }
+	.mds-hero__scene { width: min(100%, 460px); }
+}
+
+/* Scène : photo + couches animées, relief 3D (piloté par --mx / --my, de -1 à 1, depuis le script).
+   Les coordonnées des animations sont celles de la photo (1254 × 1254) : 3 unités ≈ 1 px affiché. */
+.mds-the { position: relative; display: block; width: 100%; aspect-ratio: 1; transform-style: preserve-3d;
+	transform: rotateX(calc(var(--my, 0) * -5deg)) rotateY(calc(var(--mx, 0) * 7deg)); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.mds-the > .mds-l { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.mds-the svg * { transform-box: fill-box; }
+.mds-l--photo { object-fit: contain; filter: drop-shadow(0 18px 22px rgba(110, 80, 20, .22)); }
+.mds-l--fond { transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -5px)) scale(1.04); }
+.mds-l--photo, .mds-l--anim { transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 4px)); }
+.mds-l--eclats { transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 12px)); }
+
+/* Cycle de 4,8 s : le thé coule (0 → 50 %), puis les pignons tombent (45 → 75 %) et rejoignent ceux qui flottent. */
+.mds-filet { opacity: 0; animation: mds-verse-the 4.8s ease-in-out infinite; }
+@keyframes mds-verse-the { 0% { opacity: 0; } 6%, 48% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.mds-filet__flux { animation: mds-flux .5s linear infinite; }
+@keyframes mds-flux { to { stroke-dashoffset: -30; } }
+.mds-onde { transform-origin: center; animation: mds-onde 1s ease-out infinite; }
+@keyframes mds-onde { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(3.6); opacity: 0; } }
+.mds-flotte { animation: mds-flotte 3.4s ease-in-out infinite; }
+@keyframes mds-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.mds-c { opacity: 0; transform-origin: center; animation: mds-chute 4.8s linear infinite; }
+.mds-c2 { animation-delay: .22s; }
+.mds-c3 { animation-delay: .44s; }
+.mds-c4 { animation-delay: .66s; }
+.mds-c5 { animation-delay: .88s; }
+@keyframes mds-chute {
+	0%, 44% { transform: translate(0, 0) rotate(0); opacity: 0; }
+	47% { transform: translate(1px, 20px) rotate(40deg); opacity: 1; }
+	56% { transform: translate(5px, 120px) rotate(130deg); }
+	64% { transform: translate(10px, 250px) rotate(230deg); opacity: 1; }
+	70% { transform: translate(14px, 355px) rotate(300deg); opacity: 1; }
+	73%, 100% { transform: translate(14px, 355px) rotate(300deg); opacity: 0; }
+}
+.mds-v { opacity: 0; stroke-opacity: .55; animation: mds-vapeur 4s ease-in-out infinite; }
+.mds-v2 { animation-delay: 2s; }
+@keyframes mds-vapeur { 0% { transform: translateY(30px) scaleY(.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-80px) scaleY(1.1); opacity: 0; } }
+.mds-e { transform-origin: center; animation: mds-scintille 3s ease-in-out infinite; }
+.mds-e2 { animation-delay: .8s; } .mds-e3 { animation-delay: 1.6s; } .mds-e4 { animation-delay: 2.3s; }
+@keyframes mds-scintille { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.mds-arche { stroke-dasharray: 3200; stroke-dashoffset: 3200; animation: mds-trace 2.4s cubic-bezier(.4, 0, .2, 1) .2s forwards; }
+@keyframes mds-trace { to { stroke-dashoffset: 0; } }
+/* Scène hors écran : animations en pause (économie de batterie) */
+.mds-hero.is-paused .mds-the, .mds-hero.is-paused .mds-the * { animation-play-state: paused !important; }
+
+/* Entrée du bandeau au chargement (texte déjà lisible : seul un léger glissement) */
+.mds-hero__texte > * { animation: mds-entree .7s cubic-bezier(.2, .7, .2, 1) both; }
+.mds-hero__texte > :nth-child(2) { animation-delay: .06s; }
+.mds-hero__texte > :nth-child(3) { animation-delay: .12s; }
+.mds-hero__texte > :nth-child(4) { animation-delay: .18s; }
+.mds-hero__texte > :nth-child(5) { animation-delay: .24s; }
+@keyframes mds-entree { from { transform: translateY(14px); } to { transform: none; } }
+
+/* ---------- Apparition au défilement (seulement les éléments situés sous l'écran au chargement) ---------- */
+.mds-js .mds-r { opacity: 0; transform: translateY(26px); }
+.mds-js .mds-r.is-in { opacity: 1; transform: none; transition: opacity .7s ease, transform .8s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--mds-d, 0s); }
+
+/* ---------- Cartes produits : relief au survol ---------- */
+@media (hover: hover) and (pointer: fine) {
+	.mo-card { transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease; }
+	.mo-card:hover { transform: translateY(-6px); box-shadow: 0 22px 46px rgba(110, 80, 20, .16); }
+	.mo-card img { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+	.mo-card:hover img { transform: scale(1.045); }
+}
+
+/* ---------- Fondus entre les sections (plus de coupures nettes) ---------- */
+.mds-fondus .mo-hero { border-bottom: 0; }
+.mds-fondus .mo-hero::after {
+	content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; pointer-events: none;
+	background: linear-gradient(180deg, rgba(251, 248, 241, 0) 0%, var(--mo-cream) 100%);
+}
+.mds-fondus .mo-hero > :not(.mo-hero__glow) { position: relative; z-index: 1; }
+.mds-fondus .mo-home-products { background: linear-gradient(180deg, var(--mo-cream) 0%, var(--mo-cream) 70%, #fff 100%); }
+.mds-fondus .mo-home-products .mo-section__head { position: relative; }
+.mds-fondus .mo-home-products .mo-section__title::after {
+	content: ""; display: block; width: 64px; height: 2px; margin-top: 10px; border-radius: 2px; background: var(--mo-grad);
+}
+.mds-fondus .mo-home-content .fx-section.fx-bg-white:last-child { background: linear-gradient(180deg, #fff 0%, #fff 60%, var(--mo-sand-2) 100%) !important; }
+.mds-fondus .mo-footer { border-top-color: transparent; }
+
+/* ---------- Respect du réglage « réduire les animations » ---------- */
+@media (prefers-reduced-motion: reduce) {
+	@view-transition { navigation: none; }
+	.mds-the, .mds-the *, .mds-hero *, .mds-loader *, .mds-l { animation: none !important; transition: none !important; }
+	.mds-the { transform: none !important; }
+	.mds-c, .mds-filet { display: none; }
+	.mds-v { opacity: .6; }
+	.mds-arche { stroke-dashoffset: 0; }
+	.mds-js .mds-r { opacity: 1; transform: none; }
+	.mo-card, .mo-card img { transition: none !important; transform: none !important; }
+}
