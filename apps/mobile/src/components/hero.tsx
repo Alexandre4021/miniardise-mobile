@@ -1,15 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { TeaScene } from '@/components/tea-scene';
 import { Text } from '@/components/text';
-import { HERO_ATOUTS, HERO_INTRO, HERO_KICKER, HERO_TITLE, HERO_TITLE_ACCENT } from '@/theme/brand';
-import { colors, radius, spacing, tapTarget } from '@/theme/tokens';
+import { HERO_ATOUTS, HERO_INTRO, HERO_KICKER, HERO_TITLE, HERO_TITLE_ACCENT, SCENE_TEXTE, SCENE_TITRE } from '@/theme/brand';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 /**
- * Bandeau d'accueil « Le thé aux pignons » (même message que le site) : scène animée,
- * accroche, appel à l'action et atouts. Le dégradé se termine sur la couleur de fond de l'écran
+ * Bandeau d'accueil (même message que le site) : illustration animée du thé aux pignons et sa
+ * légende, puis accroche générale sur les fruits secs, appel à l'action et atouts. Le dégradé se termine sur la couleur de fond de l'écran
  * pour se fondre dans la suite de la page (pas de coupure nette).
  */
 export function Hero({ onShop, onPignons }: { onShop: () => void; onPignons?: () => void }) {
@@ -25,6 +25,15 @@ export function Hero({ onShop, onPignons }: { onShop: () => void; onPignons?: ()
       <View style={styles.glow} pointerEvents="none" />
       <View style={styles.scene}>
         <TeaScene size={scene} />
+        <Text style={styles.sceneTitle}>{SCENE_TITRE}</Text>
+        <Text variant="small" color="muted" style={styles.sceneText}>
+          {SCENE_TEXTE}
+          {onPignons ? (
+            <Text variant="small" style={styles.sceneLink} accessibilityRole="link" onPress={onPignons}>
+              {' '}Nos pignons de pin →
+            </Text>
+          ) : null}
+        </Text>
       </View>
       <View style={styles.kickerRow}>
         <View style={styles.kickerLine} />
@@ -38,11 +47,6 @@ export function Hero({ onShop, onPignons }: { onShop: () => void; onPignons?: ()
       <Text color="ink2" style={styles.intro}>{HERO_INTRO}</Text>
       <View style={styles.actions}>
         <Button title="Découvrir la boutique" onPress={onShop} style={styles.cta} />
-        {onPignons ? (
-          <Pressable accessibilityRole="link" onPress={onPignons} hitSlop={8} style={styles.link}>
-            <Text variant="bodyStrong" color="goldText">Nos pignons de pin →</Text>
-          </Pressable>
-        ) : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.atouts} style={styles.atoutsWrap}>
         {HERO_ATOUTS.map((a) => (
@@ -75,7 +79,10 @@ const styles = StyleSheet.create({
     borderRadius: 170,
     backgroundColor: 'rgba(214,175,85,0.16)',
   },
-  scene: { alignItems: 'center', marginBottom: -spacing.xs },
+  scene: { alignItems: 'center', marginBottom: spacing.sm, gap: 2 },
+  sceneTitle: { fontSize: 17, lineHeight: 22, fontStyle: 'italic', fontWeight: '600', color: colors.goldText, textAlign: 'center' },
+  sceneText: { textAlign: 'center', maxWidth: 300 },
+  sceneLink: { color: colors.goldText, fontWeight: '700' },
   kickerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   kickerLine: { width: 28, height: 1, backgroundColor: colors.gold },
   kicker: { color: colors.goldText, letterSpacing: 1.6, fontWeight: '700' },
@@ -84,7 +91,6 @@ const styles = StyleSheet.create({
   intro: { fontSize: 15, lineHeight: 23 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
   cta: { paddingHorizontal: spacing.lg },
-  link: { minHeight: tapTarget, justifyContent: 'center' },
   atoutsWrap: { marginHorizontal: -spacing.lg },
   atouts: { gap: spacing.sm, paddingHorizontal: spacing.lg },
   chip: {

@@ -3,15 +3,16 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GoldLoader } from '@/components/gold-loader';
 import { Hero } from '@/components/hero';
 import { LoadingState } from '@/components/screen-state';
-import { HERO_ATOUTS } from '@/theme/brand';
+import { HERO_ATOUTS, SCENE_TITRE } from '@/theme/brand';
 
 jest.mock('expo-router', () => ({ useIsFocused: () => true }));
 
-describe('Hero « Le thé aux pignons »', () => {
-  it('affiche le titre, la scène illustrée et les atouts vérifiés', async () => {
+describe('Bandeau d’accueil', () => {
+  it('affiche le titre général fruits secs, la scène et sa légende, et les atouts vérifiés', async () => {
     await render(<Hero onShop={jest.fn()} />);
-    expect(screen.getByRole('header')).toHaveTextContent(/Le thé aux pignons,\s*l’art de recevoir/);
+    expect(screen.getByRole('header')).toHaveTextContent(/Fruits secs premium,\s*l’exigence du goût/);
     expect(screen.getByLabelText(/Pignons de pin versés dans un verre de thé/)).toBeTruthy();
+    expect(screen.getByText(SCENE_TITRE)).toBeTruthy();
     for (const a of HERO_ATOUTS) expect(screen.getByText(a)).toBeTruthy();
   });
 

@@ -107,9 +107,6 @@ function Backdrop({ size }: { size: number }) {
       {/* Verre de thé */}
       <Ellipse cx={210} cy={349} rx={50} ry={8} fill="#5A2A0A" opacity={0.28} />
       <Path d="M157 206H263L253.4 337C253 343 249.5 345.5 243.4 345.5H176.6C170.5 345.5 167 343 166.6 337Z" fill="url(#the)" opacity={0.93} />
-      <StaticNut x={201} y={307} r={30} o={0.55} />
-      <StaticNut x={221} y={325} r={-50} o={0.5} />
-      <StaticNut x={186} y={330} r={80} s={0.85} o={0.45} />
       <Ellipse cx={210} cy={206} rx={53} ry={6.6} fill="#F1C169" />
       <Path d="M150 170h120l-14 168c-.6 7-5 11-12 11h-68c-7 0-11.4-4-12-11Z" fill="url(#verre)" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.6} />
       <Path d="M152.5 180.5h115M153.6 193h112.8" stroke="url(#or)" strokeWidth={2} />
@@ -123,15 +120,19 @@ function Backdrop({ size }: { size: number }) {
   );
 }
 
-/** Pignons flottant à la surface (légère oscillation). */
+/** Pignons flottant à la surface du thé (légère oscillation). */
 function FloatingNuts({ t, k }: { t: SharedValue<number>; k: number }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: Math.sin(t.value * Math.PI * 2 * 1.4) * 1.6 * k }] }));
-  const nuts: [number, number, number][] = [[177, 206, 84], [195, 207, -70], [213, 205, 100], [231, 207, -96], [247, 205, 70], [205, 210, 10]];
+  // Uniquement à la surface du thé (jamais au fond), sur deux rangs serrés.
+  const nuts: [number, number, number][] = [
+    [172, 203, 84], [186, 202, -70], [200, 203, 100], [214, 202, -96], [228, 203, 70], [242, 202, 95],
+    [179, 208, -80], [193, 209, 95], [207, 208, -85], [221, 209, 75], [235, 208, -100], [249, 207, 88],
+  ];
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
       {nuts.map(([x, y, r]) => (
-        <View key={`${x}-${y}`} style={{ position: 'absolute', left: (x - 5.5) * k, top: (y - 8) * k, transform: [{ rotate: `${r}deg` }] }}>
-          <PineNut w={11 * k} h={16 * k} />
+        <View key={`${x}-${y}`} style={{ position: 'absolute', left: (x - 5) * k, top: (y - 7.5) * k, transform: [{ rotate: `${r}deg` }] }}>
+          <PineNut w={10 * k} h={15 * k} />
         </View>
       ))}
     </Animated.View>
