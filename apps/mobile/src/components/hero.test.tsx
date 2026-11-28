@@ -11,7 +11,7 @@ describe('Bandeau d’accueil', () => {
   it('affiche le titre général fruits secs, la scène et sa légende, et les atouts vérifiés', async () => {
     await render(<Hero onShop={jest.fn()} />);
     expect(screen.getByRole('header')).toHaveTextContent(/Fruits secs premium,\s*l’exigence du goût/);
-    expect(screen.getByLabelText(/Pignons de pin versés dans un verre de thé/)).toBeTruthy();
+    expect(screen.getByLabelText(/Théière orientale dorée et verre de thé/)).toBeTruthy();
     expect(screen.getByText(SCENE_TITRE)).toBeTruthy();
     for (const a of HERO_ATOUTS) expect(screen.getByText(a)).toBeTruthy();
   });
