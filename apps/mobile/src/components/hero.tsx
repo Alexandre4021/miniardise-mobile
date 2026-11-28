@@ -1,50 +1,102 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+
 import { Button } from '@/components/button';
-
+import { TeaScene } from '@/components/tea-scene';
 import { Text } from '@/components/text';
-import { BRAND_TAGLINE, HERO_TITLE } from '@/theme/brand';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { HERO_ATOUTS, HERO_INTRO, HERO_KICKER, HERO_TITLE, HERO_TITLE_ACCENT } from '@/theme/brand';
+import { colors, radius, spacing, tapTarget } from '@/theme/tokens';
 
-/** Bandeau d'accueil : dégradé crème → sable du site, accroche et appel à l'action (logo et nom : AppHeader). */
-export function Hero({ onShop }: { onShop: () => void }) {
+/**
+ * Bandeau d'accueil « Le thé aux pignons » (même message que le site) : scène animée,
+ * accroche, appel à l'action et atouts. Le dégradé se termine sur la couleur de fond de l'écran
+ * pour se fondre dans la suite de la page (pas de coupure nette).
+ */
+export function Hero({ onShop, onPignons }: { onShop: () => void; onPignons?: () => void }) {
+  const { width } = useWindowDimensions();
+  const scene = Math.min(260, Math.round(width * 0.68));
   return (
     <LinearGradient
-      colors={['#FFFAF0', '#F8EED6', '#F1E2BD']}
+      colors={['#FFFAF0', '#F8EED6', '#F1E2BD', colors.cream]}
+      locations={[0, 0.35, 0.75, 1]}
       start={{ x: 0.85, y: 0 }}
-      end={{ x: 0.15, y: 1 }}
+      end={{ x: 0.5, y: 1 }}
       style={styles.hero}>
       <View style={styles.glow} pointerEvents="none" />
-      <Text variant="caption" style={styles.kicker}>DEPUIS 2020</Text>
-      <Text style={styles.title} accessibilityRole="header">{HERO_TITLE}</Text>
-      <Text color="ink2" style={styles.tagline}>{BRAND_TAGLINE}</Text>
-      <Button title="Découvrir la boutique" onPress={onShop} style={styles.cta} />
+      <View style={styles.scene}>
+        <TeaScene size={scene} />
+      </View>
+      <View style={styles.kickerRow}>
+        <View style={styles.kickerLine} />
+        <Text variant="caption" style={styles.kicker}>{HERO_KICKER}</Text>
+      </View>
+      <Text style={styles.title} accessibilityRole="header">
+        {HERO_TITLE}
+        {'\n'}
+        <Text style={styles.accent}>{HERO_TITLE_ACCENT}</Text>
+      </Text>
+      <Text color="ink2" style={styles.intro}>{HERO_INTRO}</Text>
+      <View style={styles.actions}>
+        <Button title="Découvrir la boutique" onPress={onShop} style={styles.cta} />
+        {onPignons ? (
+          <Pressable accessibilityRole="link" onPress={onPignons} hitSlop={8} style={styles.link}>
+            <Text variant="bodyStrong" color="goldText">Nos pignons de pin →</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.atouts} style={styles.atoutsWrap}>
+        {HERO_ATOUTS.map((a) => (
+          <View key={a} style={styles.chip}>
+            <View style={styles.dot} />
+            <Text variant="small" color="ink2">{a}</Text>
+          </View>
+        ))}
+      </ScrollView>
     </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
-    borderRadius: radius.md,
-    paddingVertical: spacing.xl,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
     paddingHorizontal: spacing.lg,
-    alignItems: 'center',
     gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
     overflow: 'hidden',
   },
   glow: {
     position: 'absolute',
     right: -120,
-    bottom: -160,
+    top: -80,
     width: 340,
     height: 340,
     borderRadius: 170,
-    backgroundColor: 'rgba(214,175,85,0.18)',
+    backgroundColor: 'rgba(214,175,85,0.16)',
   },
-  kicker: { color: colors.goldText, letterSpacing: 1.5 },
-  title: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: colors.goldText, textAlign: 'center' },
-  tagline: { textAlign: 'center', maxWidth: 320 },
-  cta: { marginTop: spacing.sm, paddingHorizontal: spacing.xl },
+  scene: { alignItems: 'center', marginBottom: -spacing.xs },
+  kickerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  kickerLine: { width: 28, height: 1, backgroundColor: colors.gold },
+  kicker: { color: colors.goldText, letterSpacing: 1.6, fontWeight: '700' },
+  title: { fontSize: 32, lineHeight: 36, fontWeight: '700', color: colors.ink },
+  accent: { fontSize: 32, lineHeight: 36, fontStyle: 'italic', fontWeight: '600', color: colors.goldText },
+  intro: { fontSize: 15, lineHeight: 23 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
+  cta: { paddingHorizontal: spacing.lg },
+  link: { minHeight: tapTarget, justifyContent: 'center' },
+  atoutsWrap: { marginHorizontal: -spacing.lg },
+  atouts: { gap: spacing.sm, paddingHorizontal: spacing.lg },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.6)',
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.gold },
 });

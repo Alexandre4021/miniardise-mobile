@@ -1,4 +1,5 @@
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { ProductCard } from '@/components/product-card';
@@ -29,10 +30,13 @@ export function ProductGrid({ category, search, header }: { category?: number; s
       contentContainerStyle={[styles.content, { paddingBottom: spacing.md + tabInset }]}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      renderItem={({ item }) => (
-        <View style={styles.cell}>
+      renderItem={({ item, index }) => (
+        // Cartes qui apparaissent en cascade (par rangée de 2) à leur arrivée à l'écran.
+        <Animated.View
+          style={styles.cell}
+          entering={FadeInDown.duration(450).delay((index % 6) * 60).reduceMotion(ReduceMotion.System)}>
           <ProductCard product={item} />
-        </View>
+        </Animated.View>
       )}
       onEndReachedThreshold={0.5}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

@@ -1,13 +1,14 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { userMessage } from '@/api/errors';
+import { GoldLoader } from '@/components/gold-loader';
 import { Text } from '@/components/text';
 import { colors, radius, spacing, tapTarget } from '@/theme/tokens';
 
 export function LoadingState() {
   return (
-    <View style={styles.center} accessibilityLabel="Chargement">
-      <ActivityIndicator color={colors.gold2} size="large" />
+    <View style={styles.center}>
+      <GoldLoader />
     </View>
   );
 }
