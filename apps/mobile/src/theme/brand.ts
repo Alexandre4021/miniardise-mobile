@@ -1,9 +1,9 @@
 /** Nom officiel tel qu'il doit apparaître dans l'app. */
-export const BRAND_NAME = 'Epicerie fine Miniardise';
+export const BRAND_NAME = 'Epicerie Fine MiniarDise';
 export const BRAND_TAGLINE = 'Sélectionnés avec exigence pour les gourmets et la pâtisserie haut de gamme.';
 
 /** Bandeau d'accueil : message général sur la boutique (même texte que le site). */
-export const HERO_KICKER = 'ÉPICERIE FINE DEPUIS 2020';
+export const HERO_KICKER = 'EPICERIE FINE DEPUIS 2020';
 export const HERO_TITLE = 'Fruits secs premium,';
 export const HERO_TITLE_ACCENT = 'l’exigence du goût';
 export const HERO_INTRO =

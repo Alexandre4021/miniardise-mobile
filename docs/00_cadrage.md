@@ -1,6 +1,6 @@
 # PROJET MINIARDISE MOBILE — Prompt de cadrage (version corrigée du 24/11/2026)
 
-> Application e-commerce native iOS et Android pour **Épicerie Fine MiniarDise**, connectée à la boutique WooCommerce existante.
+> Application e-commerce native iOS et Android pour **Epicerie Fine MiniarDise**, connectée à la boutique WooCommerce existante.
 > Cette version remplace le prompt initial. Les changements sont listés à la fin (« Journal des corrections »).
 
 ---

@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:       MiniarDise Mobile
- * Description:       API sécurisée de l'application mobile Épicerie Fine MiniarDise (authentification, compte, commandes, points relais, paiement, notifications). Indépendante du thème.
+ * Description:       API sécurisée de l'application mobile Epicerie Fine MiniarDise (authentification, compte, commandes, points relais, paiement, notifications). Indépendante du thème.
  * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.1
- * Author:            Épicerie Fine MiniarDise
+ * Author:            Epicerie Fine MiniarDise
  * License:           GPL-2.0-or-later
  * Text Domain:       miniardise-mobile
  * WC requires at least: 9.0

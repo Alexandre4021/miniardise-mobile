@@ -1,6 +1,6 @@
 # MiniarDise Mobile
 
-Application iOS / Android d'**Épicerie Fine MiniarDise**, connectée à la boutique WooCommerce existante (source de vérité unique).
+Application iOS / Android d'**Epicerie Fine MiniarDise**, connectée à la boutique WooCommerce existante (source de vérité unique).
 
 | Dossier | Contenu |
 |---|---|

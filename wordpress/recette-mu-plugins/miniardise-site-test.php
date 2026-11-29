@@ -82,7 +82,7 @@ add_action(
 		echo '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site de test</title>'
 			. '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf8f1;color:#1e1a12;font:16px/1.6 system-ui,sans-serif">'
 			. '<div style="max-width:420px;padding:28px;text-align:center"><h1 style="font-family:Georgia,serif;color:#84601a">Site de test</h1>'
-			. '<p>Ce site est réservé aux essais de l\'Épicerie Fine MiniarDise.</p>'
+			. '<p>Ce site est réservé aux essais de l\'Epicerie Fine MiniarDise.</p>'
 			. '<p><a style="color:#84601a" href="https://epiceriefineminiardise.fr/">Aller sur la boutique</a> · <a style="color:#84601a" href="' . esc_url( wp_login_url() ) . '">Connexion</a></p></div></body></html>';
 		exit;
 	},

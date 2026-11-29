@@ -22,4 +22,4 @@ Ces chemins resteront protégés côté application (authentification par jeton,
 
 Merci d'avance,
 
-Alexandre — Épicerie Fine MiniarDise
+Alexandre — Epicerie Fine MiniarDise

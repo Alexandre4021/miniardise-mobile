@@ -1,6 +1,6 @@
 {
   "name": "miniardise/miniardise-mobile",
-  "description": "API de l'application mobile Épicerie Fine MiniarDise (WordPress / WooCommerce).",
+  "description": "API de l'application mobile Epicerie Fine MiniarDise (WordPress / WooCommerce).",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
   "require": { "php": ">=8.1" },

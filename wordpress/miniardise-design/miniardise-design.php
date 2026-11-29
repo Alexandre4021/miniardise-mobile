@@ -102,7 +102,7 @@ function mds_hero(): string {
 <section class="mds-hero" aria-labelledby="mds-hero-titre">
 	<div class="mds-hero__wrap">
 		<div class="mds-hero__texte">
-			<p class="mds-hero__surtitre">Épicerie fine depuis 2020</p>
+			<p class="mds-hero__surtitre">Epicerie Fine depuis 2020</p>
 			<h2 class="mds-hero__titre" id="mds-hero-titre">Fruits secs premium, <em>l’exigence du goût</em></h2>
 			<p class="mds-hero__intro">Pistaches d’Alep, noisettes de France, noix de cajou du Vietnam, amandes, pignons de pin et pâtes de fruits secs : une sélection de qualité premium toute l’année, choisie pour son origine, son calibre et sa fraîcheur.</p>
 			<div class="mds-hero__actions">
