@@ -87,16 +87,14 @@ add_action(
 		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_feed() ) {
 			return;
 		}
+		// Pages où s'affichent les adresses saisies par les clients : laissées telles quelles.
+		if ( ( function_exists( 'is_account_page' ) && is_account_page() ) || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) ) {
+			return;
+		}
 		ob_start( 'mnm_fix' );
 	},
 	0
 );
-add_filter( 'rest_pre_echo_response', static function ( $r ) {
-	if ( is_array( $r ) ) {
-		array_walk_recursive( $r, static function ( &$v ) { if ( is_string( $v ) ) { $v = mnm_fix( $v ); } } );
-	}
-	return $r;
-} );
 add_filter( 'woocommerce_email_from_name', 'mnm_fix' );
 
 /* ------------------------------------------------------------------ Recherche dans la base */
