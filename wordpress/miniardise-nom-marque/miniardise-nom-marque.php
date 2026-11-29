@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MiniarDise — Nom de la marque
  * Description: Écrit partout le nom exact « Epicerie Fine MiniarDise » (E sans accent, F et D majuscules). Outils → Nom de la marque : recherche dans la base (pages, produits, méta, Yoast, réglages, catégories), aperçu, correction en un clic avec sauvegarde et annulation. Corrige aussi à l'affichage les textes écrits en dur dans le thème et les extensions.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Epicerie Fine MiniarDise
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -22,7 +22,8 @@ const MNM_BACKUP = 'mnm_sauvegarde';
 function mnm_regex(): string {
 	$e  = '(?:E|É|é|e|&Eacute;|&eacute;|&\#201;|&\#233;|\\\\u00c9|\\\\u00e9|\\\\u00C9|\\\\u00E9)';
 	$sp = '(?:\s|&nbsp;|\x{00A0}|\\\\u00a0)+';
-	return '/(?<![\w\/.@-])' . $e . 'picerie' . $sp . 'fine' . $sp . 'mi(?:niar|gnar)\s?dise(?![\w@])/iu';
+	// « [épicerie fine mignardise] » (titres Yoast) : les crochets autour du nom sont retirés aussi.
+	return '/(\[\s*)?(?<![\w\/.@-])' . $e . 'picerie' . $sp . 'fine' . $sp . 'mi(?:niar|gnar)\s?dise(?![\w@])(?(1)\s*\])/iu';
 }
 
 /** Remplace les variantes fautives (une variante écrite tout en capitales reste en capitales). */
@@ -32,11 +33,20 @@ function mnm_fix( string $s ): string {
 	}
 	$out = preg_replace_callback(
 		mnm_regex(),
-		static function ( $m ) {
-			$plain = preg_replace( '/[^A-Za-zÉé]/u', '', $m[0] );
-			return ( $plain === mb_strtoupper( $plain ) ) ? 'EPICERIE FINE MINIARDISE' : MNM_NOM;
+		static function ( $m ) use ( $s ) {
+			$txt   = $m[0][0];
+			$plain = preg_replace( '/[^A-Za-zÉé]/u', '', str_replace( array( '[', ']' ), '', $txt ) );
+			$name  = ( $plain === mb_strtoupper( $plain ) ) ? 'EPICERIE FINE MINIARDISE' : MNM_NOM;
+			// Crochets retirés juste après un signe (« rapide.[…] ») : une espace pour ne pas coller les mots.
+			if ( '[' === $txt[0] && $m[0][1] > 0 && ! ctype_space( $s[ $m[0][1] - 1 ] ) && '>' !== $s[ $m[0][1] - 1 ] ) {
+				$name = ' ' . $name;
+			}
+			return $name;
 		},
-		$s
+		$s,
+		-1,
+		$count,
+		PREG_OFFSET_CAPTURE
 	);
 	return is_string( $out ) ? $out : $s;
 }
