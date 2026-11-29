@@ -9,6 +9,7 @@ import { Hero } from '@/components/hero';
 import { LatestReviews } from '@/components/latest-reviews';
 import { NewsCarousel } from '@/components/news-carousel';
 import { ProductGrid } from '@/components/product-grid';
+import { PromoPopup } from '@/components/promo-popup';
 import { Reassurance } from '@/components/reassurance';
 import { Text } from '@/components/text';
 import { useStyledCategories } from '@/features/catalog/use-categories';
@@ -52,6 +53,7 @@ export function Home() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <AppHeader />
       <ProductGrid header={header} />
+      <PromoPopup />
     </SafeAreaView>
   );
 }

@@ -14,15 +14,15 @@ import { colors, radius, spacing } from '@/theme/tokens';
  */
 export function Hero({ onShop, onPignons }: { onShop: () => void; onPignons?: () => void }) {
   const { width } = useWindowDimensions();
-  const scene = Math.min(260, Math.round(width * 0.68));
+  // Photo en paysage (1428 × 1028) : la scène prend presque toute la largeur, plafonnée sur tablette.
+  const scene = Math.min(380, Math.round(width * 0.88));
   return (
     <LinearGradient
-      colors={['#FFFAF0', '#F8EED6', '#F1E2BD', colors.cream]}
-      locations={[0, 0.35, 0.75, 1]}
+      // Fond crème uni, identique à la section « Nos fruits secs » (comme le site, design 1.2+).
+      colors={[colors.cream, colors.cream]}
       start={{ x: 0.85, y: 0 }}
       end={{ x: 0.5, y: 1 }}
       style={styles.hero}>
-      <View style={styles.glow} pointerEvents="none" />
       <View style={styles.scene}>
         <TeaScene size={scene} />
         <Text style={styles.sceneTitle}>{SCENE_TITRE}</Text>
@@ -69,15 +69,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     overflow: 'hidden',
-  },
-  glow: {
-    position: 'absolute',
-    right: -120,
-    top: -80,
-    width: 340,
-    height: 340,
-    borderRadius: 170,
-    backgroundColor: 'rgba(214,175,85,0.16)',
   },
   scene: { alignItems: 'center', marginBottom: spacing.sm, gap: 2 },
   sceneTitle: { fontSize: 17, lineHeight: 22, fontStyle: 'italic', fontWeight: '600', color: colors.goldText, textAlign: 'center' },

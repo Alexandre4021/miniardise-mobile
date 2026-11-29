@@ -221,6 +221,31 @@ function mocar_product( int $product_id ) {
 	return $p;
 }
 
+/**
+ * Prix affichés : [ prix actuel, ancien prix (barré, seulement en promotion) ], en texte simple « 3,90 € ».
+ * (get_price_html() contient des textes pour lecteurs d'écran qui s'afficheraient une fois les balises retirées.)
+ * Produit à variantes : « Dès 3,90 € ».
+ */
+function mocar_prices( $p ): array {
+	$fmt = static function ( $v ): string {
+		if ( '' === (string) $v ) {
+			return '';
+		}
+		$html = function_exists( 'wc_price' ) ? wc_price( (float) $v ) : number_format_i18n( (float) $v, 2 ) . ' €';
+		return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) ) );
+	};
+	if ( $p->is_type( 'variable' ) ) {
+		$min = $p->get_variation_price( 'min', true );
+		$max = $p->get_variation_price( 'max', true );
+		$now = ( $min !== $max ? 'Dès ' : '' ) . $fmt( $min );
+		$old = $p->is_on_sale() ? $fmt( $p->get_variation_regular_price( 'min', true ) ) : '';
+		return array( $now, $old !== $fmt( $min ) ? $old : '' );
+	}
+	$now = $fmt( wc_get_price_to_display( $p ) );
+	$old = $p->is_on_sale() ? $fmt( wc_get_price_to_display( $p, array( 'price' => $p->get_regular_price() ) ) ) : '';
+	return array( $now, $old );
+}
+
 /** Remise en % d'un produit en promotion (la plus forte pour un produit à variantes), 0 sinon. */
 function mocar_discount( $p ): int {
 	if ( ! $p || ! $p->is_on_sale() ) {
@@ -296,7 +321,7 @@ function mocar_get_slides( bool $front = true ): array {
 			if ( $p ) {
 				$s['id']    = (int) $p->get_image_id();
 				$s['title'] = $p->get_name();
-				$s['price'] = wp_strip_all_tags( html_entity_decode( (string) $p->get_price_html(), ENT_QUOTES, 'UTF-8' ) );
+				list( $s['price'], $s['price_old'] ) = mocar_prices( $p );
 				$s['href']  = (string) get_permalink( $p->get_id() );
 				$s['auto']  = mocar_auto_badge( $s['kind'], $p );
 				$s['show']  = '' !== $s['badge'] ? $s['badge'] : $s['auto'];
@@ -308,9 +333,10 @@ function mocar_get_slides( bool $front = true ): array {
 			if ( ! $s['id'] || ! wp_attachment_is_image( $s['id'] ) ) {
 				$s['hidden'] = 'Photo supprimée de la médiathèque.';
 			}
-			$s['kind']  = '';
-			$s['title'] = '';
-			$s['price'] = '';
+			$s['kind']      = '';
+			$s['title']     = '';
+			$s['price']     = '';
+			$s['price_old'] = '';
 			$s['show']  = $s['badge'];
 			$s['auto']  = '';
 		}

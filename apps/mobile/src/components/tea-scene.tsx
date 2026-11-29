@@ -1,5 +1,7 @@
+import RNMaskedView, { type MaskedViewProps } from '@react-native-masked-view/masked-view';
+import { LinearGradient as Gradient } from 'expo-linear-gradient';
 import { useIsFocused } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -8,221 +10,191 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
-import { THE_PIGNONS } from '@/theme/assets';
+import { THE_SERVICE, THE_SERVICE_RATIO } from '@/theme/assets';
 
 /**
- * « Le thé aux pignons » : photo détourée (théière orientale, verre de thé, plateau ciselé) et
- * animations calées dessus — filet de thé versé, pignons qui tombent puis flottent à la surface,
- * vapeur, éclats dorés. Même scène que le bandeau du site (extension « MiniarDise — Design animé »).
+ * « Le thé aux pignons » : même scène que le bandeau du site (extension « MiniarDise — Design animé » 1.3.0).
+ * La photo reste fixe et nette ; seuls bougent le halo doré qui respire, un reflet de lumière qui
+ * balaie la théière (découpé par la photo elle-même) et une vapeur douce au-dessus du verre et du bec.
  *
- * Coordonnées des animations = celles de la photo d'origine (1254 × 1254), mises à l'échelle.
- * Animations sur le fil natif (transformations et opacité), une seule horloge, pause quand
- * l'écran n'est pas affiché, figées si « Réduire les animations » est activé.
+ * Coordonnées du décor = celles de la photo d'origine (1428 × 1028), mises à l'échelle.
+ * Animations sur le fil natif (transformations et opacité), en pause quand l'écran n'est pas affiché,
+ * absentes si « Réduire les animations » est activé.
  */
 
-const VB = 1254;
-const CYCLE = 4800; // ms : le thé coule (0 → 50 %), puis les pignons tombent (45 → 75 %).
+// Les types fournis par la bibliothèque (0.3.2) datent d'avant React 19 : composant identique, type corrigé.
+const MaskedView = RNMaskedView as unknown as ComponentType<MaskedViewProps>;
 
-const NUT_PATH = 'M0-8.6C3.4-7.6 4.4-1.6 2.5 4.8 1.5 7.6-1.5 7.6-2.5 4.8-4.4-1.6-3.4-7.6 0-8.6Z';
+const VBW = 1428;
+const VBH = 1028;
 
-function PineNut({ w, h }: { w: number; h: number }) {
+/** Horloge en boucle (0 → 1), démarrée seulement si `active`. */
+function useLoop(duration: number, active: boolean, delay = 0) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (!active) {
+      cancelAnimation(t);
+      return;
+    }
+    t.value = 0;
+    t.value = withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false));
+    return () => cancelAnimation(t);
+  }, [active, delay, duration, t]);
+  return t;
+}
+
+/** Décor doré derrière la photo : halo (qui respire) et arche. */
+function Backdrop({ w, h, active }: { w: number; h: number; active: boolean }) {
+  const t = useLoop(7000, active);
+  const breathe = useAnimatedStyle(() => {
+    const s = Math.sin(t.value * Math.PI * 2);
+    return { opacity: 0.92 + 0.08 * s, transform: [{ scale: 1 + 0.025 * s }] };
+  });
   return (
-    <Svg width={w} height={h} viewBox="-6 -9 12 18">
-      <Defs>
-        <LinearGradient id="pn" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#FBEDD0" />
-          <Stop offset="0.5" stopColor="#E8CC94" />
-          <Stop offset="1" stopColor="#BF8F4E" />
-        </LinearGradient>
-      </Defs>
-      <Path d={NUT_PATH} fill="url(#pn)" stroke="#A8783A" strokeWidth={0.6} />
-      <Path d="M-.9-5.6C-1.6-2-1.4 1.5-.5 4" fill="none" stroke="#fff" strokeOpacity={0.75} strokeWidth={0.8} strokeLinecap="round" />
-    </Svg>
+    <>
+      <Animated.View style={[StyleSheet.absoluteFill, breathe]} pointerEvents="none">
+        <Svg width={w} height={h} viewBox={`0 0 ${VBW} ${VBH}`}>
+          <Defs>
+            <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+              <Stop offset="0" stopColor="#FFF8E6" />
+              <Stop offset="0.55" stopColor="#F6E7BF" stopOpacity={0.55} />
+              <Stop offset="1" stopColor="#F6E7BF" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx={740} cy={520} rx={700} ry={520} fill="url(#halo)" />
+        </Svg>
+      </Animated.View>
+      <Svg width={w} height={h} viewBox={`0 0 ${VBW} ${VBH}`} style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <LinearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#F4DC97" />
+            <Stop offset="0.45" stopColor="#CFA64A" />
+            <Stop offset="1" stopColor="#8F6620" />
+          </LinearGradient>
+          <RadialGradient id="ombre" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#8A6420" stopOpacity={0.22} />
+            <Stop offset="1" stopColor="#8A6420" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Path d="M210 1028V590c0-292 230-530 515-530s515 238 515 530v438" fill="none" stroke="url(#or)" strokeWidth={3.5} strokeOpacity={0.45} />
+        <Ellipse cx={536} cy={1000} rx={300} ry={24} fill="url(#ombre)" />
+        <Ellipse cx={988} cy={930} rx={210} ry={18} fill="url(#ombre)" />
+      </Svg>
+    </>
   );
 }
 
-/** Décor doré derrière la photo : halo et arche. */
-function Backdrop({ size }: { size: number }) {
-  return (
-    <Svg width={size} height={size} viewBox={`0 0 ${VB} ${VB}`} style={StyleSheet.absoluteFill}>
-      <Defs>
-        <RadialGradient id="halo" cx="50%" cy="52%" r="50%">
-          <Stop offset="0" stopColor="#FFF6DC" />
-          <Stop offset="0.6" stopColor="#F3DFA8" stopOpacity={0.5} />
-          <Stop offset="1" stopColor="#F3DFA8" stopOpacity={0} />
-        </RadialGradient>
-        <LinearGradient id="or" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F4DC97" />
-          <Stop offset="0.45" stopColor="#CFA64A" />
-          <Stop offset="1" stopColor="#8F6620" />
-        </LinearGradient>
-      </Defs>
-      <Circle cx={627} cy={660} r={610} fill="url(#halo)" />
-      <Path d="M190 1130V600c0-255 196-460 437-460s437 205 437 460v530" fill="none" stroke="url(#or)" strokeWidth={3.5} strokeOpacity={0.6} />
-      <Path d="M230 1130V610c0-228 177-412 397-412s397 184 397 412v520" fill="none" stroke="#D6B66A" strokeWidth={2.2} strokeOpacity={0.45} strokeDasharray="5 16" />
-    </Svg>
-  );
-}
-
-/** Filet de thé versé par le bec de la théière, avec l'onde à la surface. */
-function TeaStream({ t, k }: { t: SharedValue<number>; k: number }) {
-  const stream = useAnimatedStyle(() => ({
-    opacity: interpolate(t.value, [0, 0.06, 0.48, 0.56, 1], [0, 1, 1, 0, 0]),
-  }));
-  const ripple = useAnimatedStyle(() => {
-    const p = (t.value * 4.8) % 1; // une onde par seconde
+/** Reflet de lumière qui balaie la théière toutes les 7 s, découpé par la photo (jamais sur le fond). */
+function Shimmer({ w, h, active }: { w: number; h: number; active: boolean }) {
+  const t = useLoop(7000, active, 1200);
+  // Zone de la théière : 48 % → 100 % en largeur, 0 → 78 % en hauteur (pas la menthe ni le verre).
+  const zone = { left: w * 0.48, top: 0, width: w * 0.52, height: h * 0.78 };
+  const band = w * 0.2;
+  const sweep = useAnimatedStyle(() => {
+    const p = Math.min(1, t.value / 0.3); // balayage pendant 30 % du cycle, puis pause
     return {
-      opacity: interpolate(p, [0, 1], [0.9, 0]),
-      transform: [{ scale: interpolate(p, [0, 1], [0.5, 3.6]) }],
+      opacity: p < 1 ? 1 : 0,
+      transform: [{ translateX: interpolate(p, [0, 1], [-band * 1.4, zone.width + band * 0.4]) }, { skewX: '-14deg' }],
     };
   });
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, stream]} pointerEvents="none">
-      <Svg width={VB * k} height={VB * k} viewBox={`0 0 ${VB} ${VB}`}>
-        <Path d="M893 404C912 412 918 452 917 540" fill="none" stroke="#C67C22" strokeWidth={7} strokeLinecap="round" opacity={0.9} />
-        <Path d="M893 404C912 412 918 452 917 540" fill="none" stroke="#FFD98A" strokeWidth={2.4} strokeLinecap="round" strokeDasharray="16 14" />
-      </Svg>
-      <Animated.View
-        style={[
-          {
-            position: 'absolute',
-            left: (917 - 12) * k,
-            top: (543 - 3.4) * k,
-            width: 24 * k,
-            height: 6.8 * k,
-            borderRadius: 12 * k,
-            borderWidth: Math.max(1, 2.2 * k),
-            borderColor: '#FFF3CF',
-          },
-          ripple,
-        ]}
-      />
-    </Animated.View>
+    <MaskedView
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      maskElement={<Image source={THE_SERVICE} style={{ width: w, height: h }} resizeMode="contain" />}>
+      <View style={[{ position: 'absolute', overflow: 'hidden' }, zone]}>
+        <Animated.View style={[{ position: 'absolute', top: -h * 0.1, width: band, height: zone.height + h * 0.2 }, sweep]}>
+          <Gradient
+            colors={['rgba(255,246,214,0)', 'rgba(255,248,226,0.55)', 'rgba(255,255,255,0.7)', 'rgba(255,248,226,0.55)', 'rgba(255,246,214,0)']}
+            locations={[0, 0.42, 0.5, 0.58, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+      </View>
+    </MaskedView>
   );
 }
 
-/** Pignons flottant à la surface du thé (partie visible, à gauche de la menthe) — jamais au fond. */
-function FloatingNuts({ t, k }: { t: SharedValue<number>; k: number }) {
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: Math.sin(t.value * Math.PI * 2 * 1.4) * 4 * k }] }));
-  const nuts: [number, number, number][] = [
-    [878, 541, 80], [910, 546, -82], [942, 539, 96], [972, 546, -86], [893, 553, -95], [926, 555, 84], [958, 554, -98],
-  ];
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-      {nuts.map(([x, y, r]) => (
-        <View key={`${x}-${y}`} style={{ position: 'absolute', left: (x - 11) * k, top: (y - 23) * k, transform: [{ rotate: `${r}deg` }] }}>
-          <PineNut w={22 * k} h={46 * k} />
-        </View>
-      ))}
-    </Animated.View>
-  );
-}
-
-/** Pignon qui tombe dans le verre, après le thé. */
-function FallingNut({ t, k, delay }: { t: SharedValue<number>; k: number; delay: number }) {
+/** Une volute de vapeur floue qui monte en ondulant puis s'efface. */
+function Wisp({
+  w, h, left, bottom, width, height, duration, delay, active,
+}: {
+  w: number; h: number; left: number; bottom: number; width: number; height: number; duration: number; delay: number; active: boolean;
+}) {
+  const t = useLoop(duration, active, delay);
+  const box = { position: 'absolute' as const, left: w * left, top: h * (1 - bottom) - h * height, width: w * width, height: h * height };
   const style = useAnimatedStyle(() => {
-    const p = (((t.value - delay) % 1) + 1) % 1;
-    const at = [0.44, 0.47, 0.56, 0.64, 0.7, 0.73];
+    const p = t.value;
     return {
-      opacity: interpolate(p, [0.44, 0.47, 0.7, 0.73], [0, 1, 1, 0], 'clamp'),
+      opacity: interpolate(p, [0, 0.2, 0.55, 1], [0, 0.9, 0.6, 0]),
       transform: [
-        { translateX: interpolate(p, at, [0, 1, 5, 10, 14, 14], 'clamp') * k },
-        { translateY: interpolate(p, at, [0, 20, 120, 250, 355, 355], 'clamp') * k },
-        { rotate: `${interpolate(p, at, [0, 40, 130, 230, 300, 300], 'clamp')}deg` },
+        { translateY: interpolate(p, [0, 0.55, 1], [0.2, -0.45, -1.1]) * box.height },
+        { translateX: interpolate(p, [0, 0.55, 1], [0, -0.18, 0.14]) * box.width },
+        { scaleX: interpolate(p, [0, 0.55, 1], [0.6, 1, 1.35]) },
+        { scaleY: interpolate(p, [0, 0.55, 1], [0.7, 1.15, 1.4]) },
       ],
     };
   });
   return (
-    <Animated.View style={[{ position: 'absolute', left: (868 - 11) * k, top: (185 - 23) * k }, style]} pointerEvents="none">
-      <PineNut w={22 * k} h={46 * k} />
-    </Animated.View>
-  );
-}
-
-/** Filet de vapeur qui monte et s'efface au-dessus du verre. */
-function Steam({ t, k, x, offset }: { t: SharedValue<number>; k: number; x: number; offset: number }) {
-  const style = useAnimatedStyle(() => {
-    const p = (((t.value * 1.2 - offset) % 1) + 1) % 1;
-    return {
-      opacity: interpolate(p, [0, 0.35, 1], [0, 0.55, 0]),
-      transform: [{ translateY: interpolate(p, [0, 1], [30, -80]) * k }, { scaleY: interpolate(p, [0, 1], [0.7, 1.1]) }],
-    };
-  });
-  return (
-    <Animated.View style={[{ position: 'absolute', left: (x - 20) * k, top: 250 * k }, style]} pointerEvents="none">
-      <Svg width={40 * k} height={230 * k} viewBox={`${x - 20} 250 40 230`}>
-        <Path d={`M${x} 470c-16-28 16-44 0-72s16-44 0-70`} fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" />
+    <Animated.View style={[box, style]} pointerEvents="none">
+      <Svg width={box.width} height={box.height} viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id="vap" cx="50%" cy="60%" r="50%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.95} />
+            <Stop offset="0.45" stopColor="#CEB284" stopOpacity={0.42} />
+            <Stop offset="1" stopColor="#C4A87A" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={50} cy={50} rx={50} ry={50} fill="url(#vap)" />
       </Svg>
     </Animated.View>
   );
 }
 
-/** Éclat doré qui scintille. */
-function Sparkle({ t, k, x, y, s, offset }: { t: SharedValue<number>; k: number; x: number; y: number; s: number; offset: number }) {
-  const style = useAnimatedStyle(() => {
-    const p = (((t.value * 1.6 - offset) % 1) + 1) % 1;
-    return {
-      opacity: interpolate(p, [0, 0.5, 1], [0, 1, 0]),
-      transform: [{ scale: interpolate(p, [0, 0.5, 1], [0.3, 1, 0.3]) }, { rotate: `${p * 90}deg` }],
-    };
-  });
+/** Vapeur au-dessus du verre (3 volutes) et du bec de la théière (2 volutes). */
+function Steam({ w, h, active }: { w: number; h: number; active: boolean }) {
+  const common = { w, h, active };
   return (
-    <Animated.View style={[{ position: 'absolute', left: x * k, top: y * k }, style]} pointerEvents="none">
-      <Svg width={s * k} height={s * k} viewBox="-5 -5 10 10">
-        <Path d="M0-5 1.1-1.1 5 0 1.1 1.1 0 5-1.1 1.1-5 0-1.1-1.1Z" fill="#F6DF9C" />
-      </Svg>
-    </Animated.View>
+    <>
+      <Wisp {...common} left={0.27} bottom={0.64} width={0.1} height={0.26} duration={5600} delay={0} />
+      <Wisp {...common} left={0.32} bottom={0.64} width={0.09} height={0.26} duration={5600} delay={1900} />
+      <Wisp {...common} left={0.37} bottom={0.64} width={0.08} height={0.26} duration={5600} delay={3700} />
+      <Wisp {...common} left={0.475} bottom={0.72} width={0.06} height={0.18} duration={6400} delay={800} />
+      <Wisp {...common} left={0.485} bottom={0.72} width={0.05} height={0.16} duration={6400} delay={4000} />
+    </>
   );
 }
 
-export function TeaScene({ size = 260 }: { size?: number }) {
-  const k = size / VB;
-  const t = useSharedValue(0.2);
+/** Scène complète. `size` = largeur ; la hauteur suit les proportions de la photo. */
+export function TeaScene({ size = 300 }: { size?: number }) {
+  const w = size;
+  const h = Math.round(size / THE_SERVICE_RATIO);
   const reduce = useReducedMotion();
   const focused = useIsFocused();
-
-  useEffect(() => {
-    if (reduce || !focused) {
-      cancelAnimation(t);
-      return;
-    }
-    // Reprend là où l'animation s'était arrêtée, puis boucle indéfiniment.
-    const reste = (1 - t.value) * CYCLE;
-    t.value = withTiming(1, { duration: reste, easing: Easing.linear }, (fini) => {
-      if (fini) {
-        t.value = 0;
-        t.value = withRepeat(withTiming(1, { duration: CYCLE, easing: Easing.linear }), -1, false);
-      }
-    });
-    return () => cancelAnimation(t);
-  }, [reduce, focused, t]);
+  const active = !reduce && focused;
 
   return (
-    <View style={{ width: size, height: size }}>
-      <Backdrop size={size} />
+    <View style={{ width: w, height: h }}>
+      <Backdrop w={w} h={h} active={active} />
       <Image
-        source={THE_PIGNONS}
-        style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}
+        source={THE_SERVICE}
+        style={{ position: 'absolute', left: 0, top: 0, width: w, height: h }}
         resizeMode="contain"
         accessible
         accessibilityRole="image"
-        accessibilityLabel="Théière orientale dorée et verre de thé à la menthe sur un plateau ciselé, avec des pignons de pin"
+        accessibilityLabel="Théière orientale dorée et verre de thé à la menthe garni de pignons de pin sur une soucoupe ciselée, avec un bol de pignons"
       />
-      {reduce ? null : <TeaStream t={t} k={k} />}
-      <FloatingNuts t={t} k={k} />
-      {reduce ? null : [0, 0.046, 0.092, 0.138, 0.183].map((d) => <FallingNut key={d} t={t} k={k} delay={d} />)}
-      <Steam t={t} k={k} x={950} offset={0} />
-      <Steam t={t} k={k} x={985} offset={0.5} />
-      <Sparkle t={t} k={k} x={1150} y={250} s={40} offset={0} />
-      <Sparkle t={t} k={k} x={90} y={300} s={30} offset={0.27} />
-      <Sparkle t={t} k={k} x={1190} y={720} s={34} offset={0.53} />
-      <Sparkle t={t} k={k} x={640} y={40} s={26} offset={0.77} />
+      {reduce ? null : <Shimmer w={w} h={h} active={active} />}
+      {reduce ? null : <Steam w={w} h={h} active={active} />}
     </View>
   );
 }
+

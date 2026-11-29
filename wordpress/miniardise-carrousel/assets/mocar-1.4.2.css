@@ -1,4 +1,4 @@
-/* MiniarDise Carrousel 1.4.1 — affichage public (fenêtre d’entrée du site, ou bandeau de l’accueil)
+/* MiniarDise Carrousel 1.4.2 — affichage public (fenêtre d’entrée du site, ou bandeau de l’accueil)
  * Principes : photo toujours entière (aucune coupe), servie en haute résolution, cadre borné en hauteur,
  * et rien posé sur l'image en dehors des deux flèches latérales. */
 .mocar {
@@ -252,3 +252,8 @@
 	.mocar-pop__bas { flex-wrap: nowrap; }
 	.mocar-pop__plus-tard { padding-inline: 14px; white-space: nowrap; }
 }
+
+/* 1.4.2 : ancien prix barré pour les promotions */
+.mocar__prix { display: inline-flex; align-items: baseline; gap: 8px; }
+.mocar__prix-avant { font-weight: 600; font-size: .86em; color: #9a8a6c; text-decoration-thickness: 1.5px; }
+.mocar .screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

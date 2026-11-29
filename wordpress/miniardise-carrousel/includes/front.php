@@ -124,7 +124,13 @@ function mocar_render( string $context = 'accueil' ): string {
 							<div class="mocar__produit">
 								<span class="mocar__nom"><?php echo esc_html( $slide['title'] ); ?></span>
 								<?php if ( '' !== $slide['price'] ) : ?>
-									<span class="mocar__prix"><?php echo esc_html( $slide['price'] ); ?></span>
+									<span class="mocar__prix">
+										<?php if ( ! empty( $slide['price_old'] ) ) : ?>
+											<del class="mocar__prix-avant"><span class="screen-reader-text">Prix initial : </span><?php echo esc_html( $slide['price_old'] ); ?></del>
+											<span class="screen-reader-text">Prix promo : </span>
+										<?php endif; ?>
+										<?php echo esc_html( $slide['price'] ); ?>
+									</span>
 								<?php endif; ?>
 							</div>
 						<?php endif; ?>

@@ -22,4 +22,14 @@ final class HomeControllerTest extends TestCase {
 		self::assertSame( 40, mb_strlen( (string) $s['badge'] ) );
 		self::assertSame( 'contain', $s['fit'] );
 	}
+
+	public function test_product_fields_for_a_promotion(): void {
+		$f = HomeController::product_fields( array( 'product' => 12, 'kind' => 'promo', 'title' => 'Pistaches', 'price' => '3,90 €', 'price_old' => '4,90 €' ) );
+		self::assertSame( array( 'kind' => 'promo', 'title' => 'Pistaches', 'price' => '3,90 €', 'price_old' => '4,90 €' ), $f );
+	}
+
+	public function test_product_fields_empty_for_a_photo_and_unknown_kind_dropped(): void {
+		self::assertSame( array( 'kind' => '', 'title' => '', 'price' => '', 'price_old' => '' ), HomeController::product_fields( array( 'product' => 0, 'kind' => 'promo', 'title' => 'x' ) ) );
+		self::assertSame( '', HomeController::product_fields( array( 'product' => 3, 'kind' => 'soldes' ) )['kind'] );
+	}
 }
