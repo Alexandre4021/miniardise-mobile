@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MiniarDise — Design animé
  * Description: Bandeau d'accueil animé « thé aux pignons » (photo détourée et animations légères), animations au défilement, fondus entre les sections, écran de chargement (logo + barre dorée) entre deux pages et barre de progression lors des chargements de données. Sans bibliothèque externe ; respecte le réglage « réduire les animations » ; ne bloque jamais l'affichage de la page.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Epicerie Fine MiniarDise
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const MDS_VERSION = '1.2.0';
+const MDS_VERSION = '1.3.0';
 
 /** Interrupteurs (Réglages → Lecture n'est pas utilisé : une option suffit, modifiable plus tard). */
 function mds_reglages(): array {
@@ -130,67 +130,36 @@ function mds_hero(): string {
 }
 
 /**
- * Scène : photo détourée (théière orientale ciselée, verre de thé à la menthe sur sa soucoupe, bol de pignons)
- * et animations calées dessus. Couches : halo doré derrière, photo, puis pignons, vapeur et éclats par-dessus.
- * Les coordonnées des animations sont celles de la photo (1332 × 1020).
+ * Scène : photo détourée (théière orientale ciselée, anse complète ; verre de thé à la menthe sur sa soucoupe ; bol de pignons).
+ * 1.3.0 : la photo reste fixe et nette (aucune rotation 3D ni déplacement au sous-pixel qui la rendrait floue).
+ * Animations, toutes sur le processeur graphique (transform / opacity) :
+ *  - halo doré et arche derrière, en léger décalage avec le pointeur ou le défilement ;
+ *  - reflet doré qui balaie le métal (masqué par la photo elle-même, donc jamais sur le fond) ;
+ *  - vapeur douce au-dessus du verre et du bec de la théière.
+ * Coordonnées du décor : celles de la photo (1428 × 1028).
  */
 function mds_scene(): string {
-	$img = plugin_dir_url( __FILE__ ) . 'assets/the-service-';
+	$dir = plugin_dir_url( __FILE__ ) . 'assets/the-service-v2-';
 	$alt = 'Verre de thé à la menthe garni de pignons de pin sur une soucoupe dorée, théière orientale ciselée et bol de pignons';
 	$fond = <<<'SVG'
-<svg class="mds-l mds-l--fond" viewBox="0 0 1332 1020" aria-hidden="true" focusable="false">
+<svg class="mds-l mds-l--fond" viewBox="0 0 1428 1028" aria-hidden="true" focusable="false">
 <defs><radialGradient id="mds-g-halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff8e6"/><stop offset=".55" stop-color="#f6e7bf" stop-opacity=".55"/><stop offset="1" stop-color="#f6e7bf" stop-opacity="0"/></radialGradient>
-<radialGradient id="mds-g-ombre" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8a6420" stop-opacity=".2"/><stop offset="1" stop-color="#8a6420" stop-opacity="0"/></radialGradient>
+<radialGradient id="mds-g-ombre" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8a6420" stop-opacity=".22"/><stop offset="1" stop-color="#8a6420" stop-opacity="0"/></radialGradient>
 <linearGradient id="mds-g-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dc97"/><stop offset=".45" stop-color="#cfa64a"/><stop offset="1" stop-color="#8f6620"/></linearGradient></defs>
-<ellipse cx="690" cy="540" rx="660" ry="520" fill="url(#mds-g-halo)"/>
-<path class="mds-arche" d="M150 1000V560c0-280 230-500 516-500s516 220 516 500v440" fill="none" stroke="url(#mds-g-or)" stroke-width="3" stroke-opacity=".45"/>
-<ellipse cx="455" cy="1002" rx="300" ry="26" fill="url(#mds-g-ombre)"/>
-<ellipse cx="985" cy="938" rx="200" ry="20" fill="url(#mds-g-ombre)"/>
+<ellipse class="mds-halo" cx="740" cy="520" rx="700" ry="520" fill="url(#mds-g-halo)"/>
+<path class="mds-arche" d="M210 1028V590c0-292 230-530 515-530s515 238 515 530v438" fill="none" stroke="url(#mds-g-or)" stroke-width="3" stroke-opacity=".45"/>
 </svg>
 SVG;
-	$anim = <<<'SVG'
-<svg class="mds-l mds-l--anim" viewBox="0 0 1332 1020" aria-hidden="true" focusable="false">
-<defs><linearGradient id="mds-g-pignon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf3dc"/><stop offset=".5" stop-color="#efdcae"/><stop offset="1" stop-color="#cfa56a"/></linearGradient>
-<symbol id="mds-pn" viewBox="-6 -9 12 18"><path d="M0-8.6C3.4-7.6 4.4-1.6 2.5 4.8 1.5 7.6-1.5 7.6-2.5 4.8-4.4-1.6-3.4-7.6 0-8.6Z" fill="url(#mds-g-pignon)" stroke="#b58a4e" stroke-width=".5"/><path d="M-.9-5.6C-1.6-2-1.4 1.5-.5 4" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round"/></symbol></defs>
-<g class="mds-vapeur" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
-<path class="mds-v mds-v1" d="M395 290c-18-30 18-48 0-78s18-48 0-76"/>
-<path class="mds-v mds-v2" d="M455 280c-18-30 18-48 0-78s18-48 0-78"/>
-<path class="mds-v mds-v3" d="M660 196c-14-24 14-38 0-62s14-38 0-60"/>
-</g>
-<ellipse class="mds-onde" cx="398" cy="344" rx="16" ry="4" fill="none" stroke="#fff6d8" stroke-width="2.4"/>
-<g class="mds-flotte">FLOTTE</g>
-<g class="mds-chute">CHUTE</g>
-</svg>
-SVG;
-	$eclats = <<<'SVG'
-<svg class="mds-l mds-l--eclats" viewBox="0 0 1332 1020" aria-hidden="true" focusable="false">
-<defs><symbol id="mds-etoile" viewBox="-5 -5 10 10"><path d="M0-5 1.1-1.1 5 0 1.1 1.1 0 5-1.1 1.1-5 0-1.1-1.1Z" fill="#fff4cc"/></symbol></defs>
-<use class="mds-e mds-e1" href="#mds-etoile" x="1010" y="150" width="44" height="44"/>
-<use class="mds-e mds-e2" href="#mds-etoile" x="300" y="560" width="30" height="30"/>
-<use class="mds-e mds-e3" href="#mds-etoile" x="1160" y="430" width="38" height="38"/>
-<use class="mds-e mds-e4" href="#mds-etoile" x="880" y="760" width="30" height="30"/>
-<use class="mds-e mds-e5" href="#mds-etoile" x="560" y="880" width="26" height="26"/>
-</svg>
-SVG;
-	$anim = str_replace( array( 'FLOTTE', 'CHUTE' ), array( mds_svg_flotte(), mds_svg_chute() ), $anim );
-	return '<div class="mds-the">' . $fond
-		. '<img class="mds-l mds-l--photo" src="' . esc_url( $img . '600.webp' ) . '" srcset="' . esc_url( $img . '600.webp' ) . ' 600w, ' . esc_url( $img . '900.webp' ) . ' 900w" sizes="(min-width: 900px) 560px, min(92vw, 420px)" width="600" height="459" alt="' . esc_attr( $alt ) . '" decoding="async" fetchpriority="high">'
-		. $anim . $eclats . '</div>';
-}
-
-/** Pignons arrivés à la surface du thé (dans l'espace libre à gauche de la menthe). */
-function mds_svg_flotte(): string {
-	return '<use href="#mds-pn" x="357" y="311" width="30" height="64" transform="rotate(78 372 343)"/>'
-		. '<use href="#mds-pn" x="404" y="317" width="30" height="64" transform="rotate(-84 419 349)"/>';
-}
-
-/** Pignons qui tombent dans le verre (point d'arrivée : 398, 344). */
-function mds_svg_chute(): string {
-	$out = '';
-	for ( $i = 1; $i <= 4; $i++ ) {
-		$out .= '<g transform="translate(390 40)"><g class="mds-c mds-c' . $i . '"><use href="#mds-pn" x="-15" y="-32" width="30" height="64"/></g></g>';
-	}
-	return $out;
+	$ombres = '<svg class="mds-l mds-l--ombres" viewBox="0 0 1428 1028" aria-hidden="true" focusable="false"><ellipse cx="536" cy="1000" rx="300" ry="24" fill="url(#mds-g-ombre)"/><ellipse cx="988" cy="930" rx="210" ry="18" fill="url(#mds-g-ombre)"/></svg>';
+	$src    = esc_url( $dir . '640.webp' );
+	$srcset = esc_url( $dir . '640.webp' ) . ' 640w, ' . esc_url( $dir . '960.webp' ) . ' 960w, ' . esc_url( $dir . '1120.webp' ) . ' 1120w';
+	$photo  = '<img class="mds-l mds-l--photo" src="' . $src . '" srcset="' . $srcset . '" sizes="(min-width: 900px) 560px, min(92vw, 440px)" width="640" height="461" alt="' . esc_attr( $alt ) . '" decoding="async" fetchpriority="high">';
+	// Reflet : bande lumineuse masquée par la photo (même fichier, déjà en cache).
+	$reflet = '<span class="mds-l mds-l--reflet" aria-hidden="true" style="--mds-masque:url(\'' . esc_url( $dir . '640.webp' ) . '\')"><span class="mds-reflet"></span></span>';
+	$vapeur = '<span class="mds-l mds-l--vapeur" aria-hidden="true">'
+		. '<span class="mds-vap mds-vap1"></span><span class="mds-vap mds-vap2"></span><span class="mds-vap mds-vap3"></span>'
+		. '<span class="mds-vap mds-vap4"></span><span class="mds-vap mds-vap5"></span></span>';
+	return '<div class="mds-the">' . $fond . $ombres . $photo . $reflet . $vapeur . '</div>';
 }
 
 /* ---------- Désinstallation propre ---------- */

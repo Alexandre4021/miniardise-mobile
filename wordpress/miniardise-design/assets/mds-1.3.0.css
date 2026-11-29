@@ -1,4 +1,4 @@
-/* MiniarDise — Design animé 1.2.0
+/* MiniarDise — Design animé 1.3.0
  * Uniquement des transformations et de l'opacité (calculées par la carte graphique) : pas de recalcul de mise en page.
  * Tout est neutralisé si le visiteur a demandé « réduire les animations ».
  */
@@ -105,42 +105,52 @@ body.admin-bar .mds-topbar { top: 32px; }
 	.mds-hero__scene { width: min(100%, 560px); }
 }
 
-/* Scène : photo + couches animées, relief 3D (piloté par --mx / --my, de -1 à 1, depuis le script).
-   Les coordonnées des animations sont celles de la photo (1332 × 1020). */
-.mds-the { position: relative; display: block; width: 100%; aspect-ratio: 1332 / 1020; transform-style: preserve-3d;
-	transform: rotateX(calc(var(--my, 0) * -4deg)) rotateY(calc(var(--mx, 0) * 6deg)); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.mds-the > .mds-l { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.mds-the svg * { transform-box: fill-box; }
-.mds-l--photo { object-fit: contain; filter: drop-shadow(0 14px 18px rgba(110, 80, 20, .16)); }
-.mds-l--fond { transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -5px)) scale(1.03); }
-.mds-l--photo, .mds-l--anim { transform: translate(calc(var(--mx, 0) * 7px), calc(var(--my, 0) * 4px)); }
-.mds-l--eclats { transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 12px)); }
-
-/* Cycle de 4,8 s : les pignons tombent dans le verre, une onde se forme, ils restent à la surface. */
-.mds-c { opacity: 0; transform-origin: center; animation: mds-chute 4.8s linear infinite; }
-.mds-c2 { animation-delay: .3s; }
-.mds-c3 { animation-delay: .6s; }
-.mds-c4 { animation-delay: .9s; }
-@keyframes mds-chute {
-	0%, 30% { transform: translate(0, 0) rotate(0); opacity: 0; }
-	34% { transform: translate(1px, 30px) rotate(40deg); opacity: 1; }
-	44% { transform: translate(3px, 120px) rotate(140deg); }
-	54% { transform: translate(6px, 230px) rotate(250deg); opacity: 1; }
-	60% { transform: translate(8px, 304px) rotate(300deg); opacity: 1; }
-	64%, 100% { transform: translate(8px, 304px) rotate(300deg); opacity: 0; }
-}
-.mds-onde { opacity: 0; transform-origin: center; animation: mds-onde 4.8s ease-out infinite; }
-@keyframes mds-onde { 0%, 57% { transform: scale(.5); opacity: 0; } 60% { opacity: .95; } 92%, 100% { transform: scale(4); opacity: 0; } }
-.mds-flotte { animation: mds-flotte 3.4s ease-in-out infinite; }
-@keyframes mds-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-.mds-v { opacity: 0; stroke-opacity: .6; animation: mds-vapeur 4.2s ease-in-out infinite; }
-.mds-v2 { animation-delay: 1.4s; } .mds-v3 { animation-delay: 2.8s; stroke-opacity: .45; }
-@keyframes mds-vapeur { 0% { transform: translateY(30px) scaleY(.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-80px) scaleY(1.1); opacity: 0; } }
-.mds-e { transform-origin: center; animation: mds-scintille 3s ease-in-out infinite; }
-.mds-e2 { animation-delay: .7s; } .mds-e3 { animation-delay: 1.4s; } .mds-e4 { animation-delay: 2.1s; } .mds-e5 { animation-delay: 2.6s; }
-@keyframes mds-scintille { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+/* Scène 1.3.0 : la photo reste fixe et nette ; seuls le décor, le reflet et la vapeur bougent
+   (transform / opacity uniquement : animations fluides sur le processeur graphique, sans repeindre la page).
+   --mx / --my (de -1 à 1) viennent du pointeur (ordinateur) ou du défilement (téléphone). */
+.mds-the { position: relative; display: block; width: 100%; aspect-ratio: 1428 / 1028; isolation: isolate; }
+.mds-the > .mds-l { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mds-l--photo { object-fit: contain; filter: drop-shadow(0 14px 18px rgba(110, 80, 20, .16)); pointer-events: auto; }
+.mds-l--fond { transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -6px), 0) scale(1.03); transition: transform .9s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.mds-halo { transform-box: fill-box; transform-origin: center; animation: mds-respire 7s ease-in-out infinite; }
+@keyframes mds-respire { 0%, 100% { opacity: .85; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.02); } }
 .mds-arche { stroke-dasharray: 3400; stroke-dashoffset: 3400; animation: mds-trace 2.4s cubic-bezier(.4, 0, .2, 1) .2s forwards; }
 @keyframes mds-trace { to { stroke-dashoffset: 0; } }
+
+/* Reflet doré : bande lumineuse qui balaie le métal toutes les 7 s, découpée par la photo elle-même. */
+.mds-l--reflet {
+	overflow: hidden; mix-blend-mode: overlay; opacity: .8;
+	clip-path: inset(0 0 22% 48%); /* théière seulement (pas la menthe ni le verre) */
+	-webkit-mask: var(--mds-masque) center / 100% 100% no-repeat; mask: var(--mds-masque) center / 100% 100% no-repeat;
+}
+.mds-reflet {
+	position: absolute; top: -10%; bottom: -10%; left: 0; width: 38%;
+	background: linear-gradient(100deg, rgba(255, 246, 214, 0) 0%, rgba(255, 246, 214, .95) 46%, rgba(255, 255, 255, 1) 50%, rgba(255, 246, 214, .95) 54%, rgba(255, 246, 214, 0) 100%);
+	transform: translate3d(-120%, 0, 0) skewX(-14deg); will-change: transform;
+	animation: mds-balaye 7s cubic-bezier(.45, .05, .25, 1) 1.2s infinite;
+}
+@keyframes mds-balaye { 0% { transform: translate3d(-120%, 0, 0) skewX(-14deg); } 30%, 100% { transform: translate3d(300%, 0, 0) skewX(-14deg); } }
+
+/* Vapeur : volutes floues qui montent en ondulant, au-dessus du verre et du bec de la théière. */
+.mds-vap {
+	position: absolute; bottom: 64%; width: 10%; height: 26%; border-radius: 50%;
+	background: radial-gradient(50% 50% at 50% 60%, rgba(255, 255, 255, .95) 0%, rgba(206, 178, 132, .5) 40%, rgba(196, 168, 122, 0) 72%);
+	filter: blur(6px); opacity: 0; transform-origin: 50% 100%; will-change: transform, opacity;
+	animation: mds-volute 5.6s cubic-bezier(.35, .1, .3, 1) infinite;
+}
+.mds-vap1 { left: 27%; }
+.mds-vap2 { left: 32%; width: 9%; animation-delay: 1.9s; }
+.mds-vap3 { left: 37%; width: 8%; animation-delay: 3.7s; }
+.mds-vap4 { left: 47.5%; bottom: 72%; width: 6%; height: 18%; animation-duration: 6.4s; animation-delay: .8s; }
+.mds-vap5 { left: 48.5%; bottom: 72%; width: 5%; height: 16%; animation-duration: 6.4s; animation-delay: 4s; }
+@keyframes mds-volute {
+	0% { opacity: 0; transform: translate3d(0, 20%, 0) scale(.6, .7); }
+	20% { opacity: .9; }
+	55% { opacity: .6; transform: translate3d(-18%, -45%, 0) scale(1, 1.15) rotate(-6deg); }
+	100% { opacity: 0; transform: translate3d(14%, -110%, 0) scale(1.35, 1.4) rotate(6deg); }
+}
+.mds-l--vapeur { transform: translate3d(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 4px), 0); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+
 /* Scène hors écran : animations en pause (économie de batterie) */
 .mds-hero.is-paused .mds-the, .mds-hero.is-paused .mds-the * { animation-play-state: paused !important; }
 
@@ -180,9 +190,7 @@ body.admin-bar .mds-topbar { top: 32px; }
 @media (prefers-reduced-motion: reduce) {
 	@view-transition { navigation: none; }
 	.mds-the, .mds-the *, .mds-hero *, .mds-loader *, .mds-l { animation: none !important; transition: none !important; }
-	.mds-the { transform: none !important; }
-	.mds-c, .mds-onde { display: none; }
-	.mds-v { opacity: .6; }
+	.mds-l--reflet, .mds-l--vapeur { display: none; }
 	.mds-arche { stroke-dashoffset: 0; }
 	.mds-js .mds-r { opacity: 1; transform: none; }
 	.mo-card, .mo-card img { transition: none !important; transform: none !important; }
