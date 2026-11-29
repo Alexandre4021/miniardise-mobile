@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MiniarDise — Nom de la marque
  * Description: Écrit partout le nom exact « Epicerie Fine MiniarDise » (E sans accent, F et D majuscules). Outils → Nom de la marque : recherche dans la base (pages, produits, méta, Yoast, réglages, catégories), aperçu, correction en un clic avec sauvegarde et annulation. Corrige aussi à l'affichage les textes écrits en dur dans le thème et les extensions.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Epicerie Fine MiniarDise
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -98,14 +98,6 @@ add_filter( 'rest_pre_echo_response', static function ( $r ) {
 	return $r;
 } );
 add_filter( 'woocommerce_email_from_name', 'mnm_fix' );
-add_filter( 'wp_mail', static function ( $a ) {
-	foreach ( array( 'subject', 'message' ) as $k ) {
-		if ( isset( $a[ $k ] ) && is_string( $a[ $k ] ) ) {
-			$a[ $k ] = mnm_fix( $a[ $k ] );
-		}
-	}
-	return $a;
-} );
 
 /* ------------------------------------------------------------------ Recherche dans la base */
 
@@ -113,11 +105,12 @@ add_filter( 'wp_mail', static function ( $a ) {
 function mnm_targets(): array {
 	global $wpdb;
 	$t = array(
-		array( $wpdb->posts, 'ID', 'post_title', "post_type NOT IN ('revision','customize_changeset') AND post_status <> 'auto-draft'" ),
-		array( $wpdb->posts, 'ID', 'post_content', "post_type NOT IN ('revision','customize_changeset') AND post_status <> 'auto-draft'" ),
-		array( $wpdb->posts, 'ID', 'post_excerpt', "post_type NOT IN ('revision','customize_changeset') AND post_status <> 'auto-draft'" ),
-		array( $wpdb->postmeta, 'meta_id', 'meta_value', "meta_key NOT IN ('_edit_lock','_edit_last')" ),
-		array( $wpdb->options, 'option_id', 'option_value', "option_name NOT LIKE '\\_transient%' AND option_name NOT LIKE '\\_site\\_transient%' AND option_name <> '" . MNM_BACKUP . "'" ),
+		array( $wpdb->posts, 'ID', 'post_title', "post_type NOT IN ('revision','customize_changeset') AND post_type NOT LIKE 'shop\\_order%' AND post_type <> 'shop_subscription' AND post_status <> 'auto-draft'" ),
+		array( $wpdb->posts, 'ID', 'post_content', "post_type NOT IN ('revision','customize_changeset') AND post_type NOT LIKE 'shop\\_order%' AND post_type <> 'shop_subscription' AND post_status <> 'auto-draft'" ),
+		array( $wpdb->posts, 'ID', 'post_excerpt', "post_type NOT IN ('revision','customize_changeset') AND post_type NOT LIKE 'shop\\_order%' AND post_type <> 'shop_subscription' AND post_status <> 'auto-draft'" ),
+		// Commandes et abonnements exclus : ce sont des archives (adresses saisies par les clients), on n'y touche jamais.
+		array( $wpdb->postmeta, 'meta_id', 'meta_value', "meta_key NOT IN ('_edit_lock','_edit_last') AND post_id NOT IN (SELECT ID FROM $wpdb->posts WHERE post_type LIKE 'shop\\_order%' OR post_type = 'shop_subscription')" ),
+		array( $wpdb->options, 'option_id', 'option_value', "option_name NOT LIKE '\\_transient%' AND option_name NOT LIKE '\\_site\\_transient%' AND option_name <> '" . MNM_BACKUP . "' AND option_name NOT LIKE '%sauvegarde%' AND option_name NOT LIKE '%journal%'" ), // sauvegardes d'annulation et journaux : historiques, non modifiés
 		array( $wpdb->terms, 'term_id', 'name', '1=1' ),
 		array( $wpdb->term_taxonomy, 'term_taxonomy_id', 'description', '1=1' ),
 		array( $wpdb->termmeta, 'meta_id', 'meta_value', '1=1' ),
