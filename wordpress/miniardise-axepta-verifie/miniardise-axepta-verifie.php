@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: MiniarDise — Paiements Axepta vérifiés
- * Description: Masque l'alerte « Axepta BNP Paribas - Transactions manquantes » pour les commandes dont le paiement a été vérifié sur le portail Axepta (historique des transactions perdu lors d'une restauration). L'alerte reste affichée dès qu'une autre commande est concernée. Ajoute une note « paiement vérifié » dans chaque commande de la liste.
- * Version: 1.0.0
+ * Description: Masque l'alerte « Axepta BNP Paribas - Transactions manquantes » pour les commandes dont le paiement a été vérifié sur le portail Axepta (historique des transactions perdu lors d'une restauration). L'alerte reste affichée dès qu'une autre commande est concernée. Bloque la note « Alerte : Aucune transaction trouvée… » que l'extension Axepta ajoute toutes les heures à ces commandes. Ajoute une note « paiement vérifié » dans chaque commande de la liste.
+ * Version: 1.1.0
  * Author: Epicerie Fine MiniarDise
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -130,3 +130,33 @@ add_action(
 		}
 	}
 );
+
+/** Texte de la note répétée chaque heure par l'extension Axepta. */
+const MAV_NOTE_ALERTE = 'Aucune transaction trouvée pour cette commande payée via Axepta';
+
+/**
+ * Cette note est-elle l'alerte Axepta répétée sur une commande vérifiée ?
+ * Seule cette note, sur ces commandes-là, est concernée : toute autre note est conservée.
+ */
+function mav_note_a_bloquer( $comment ): bool {
+	return is_object( $comment )
+		&& 'order_note' === $comment->comment_type
+		&& in_array( (int) $comment->comment_post_ID, mav_verifiees(), true )
+		&& false !== strpos( wp_strip_all_tags( (string) $comment->comment_content ), MAV_NOTE_ALERTE );
+}
+
+/*
+ * La note est retirée dès son enregistrement (WooCommerce n'offre pas de moyen d'annuler l'ajout d'une note).
+ * Les notes déjà présentes ne sont pas touchées.
+ */
+add_action(
+	'wp_insert_comment',
+	static function ( $id, $comment ) {
+		if ( mav_note_a_bloquer( $comment ) ) {
+			wp_delete_comment( (int) $id, true );
+		}
+	},
+	10,
+	2
+);
+
